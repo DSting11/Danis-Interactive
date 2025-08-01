@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seberapa Dekat Kamu Dengan Danis</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: white;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            position: relative;
+            transition: background 0.5s ease;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 600px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            padding: 20px 0;
+        }
+
+        .card {
+            background-color: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            border: 2px solid black;
+            margin: 15px 0;
+            text-align: center;
+            animation: float 3s ease-in-out infinite;
+            opacity: 1;
+            transition: opacity 0.5s ease;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .card.hidden {
+            opacity: 0;
+            pointer-events: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        .title {
+            font-size: clamp(24px, 5vw, 28px);
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #333;
+            text-align: center;
+        }
+
+        .btn {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 50px;
+            font-size: clamp(16px, 4vw, 18px);
+            cursor: pointer;
+            transition: all 0.3s;
+            animation: float 3s ease-in-out infinite;
+            animation-delay: 0.5s;
+            font-weight: 600;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            display: block;
+            margin: 0 auto;
+            width: fit-content;
+        }
+
+        .btn:hover {
+            background-color: #45a049;
+            transform: translateY(-3px);
+        }
+
+        .btn.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .question {
+            font-size: clamp(18px, 4vw, 22px);
+            margin-bottom: 20px;
+            color: #333;
+            text-align: center;
+            line-height: 1.4;
+        }
+
+        .question-counter {
+            font-size: clamp(14px, 3vw, 16px);
+            color: #666;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            align-items: center;
+            width: 100%;
+        }
+
+        .option {
+            background-color: #f5f5f5;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 12px 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: clamp(14px, 3vw, 16px);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .option:hover {
+            background-color: #e9e9e9;
+            transform: translateY(-3px);
+        }
+
+        .result {
+            font-size: clamp(20px, 4vw, 24px);
+            font-weight: bold;
+            margin-top: 20px;
+            text-align: center;
+            line-height: 1.4;
+        }
+
+        .name-input {
+            width: 90%;
+            padding: 12px 20px;
+            margin: 15px auto;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: clamp(14px, 3vw, 16px);
+            font-family: 'Poppins', sans-serif;
+            display: block;
+            max-width: 400px;
+        }
+
+        .leaderboard-container {
+            width: 100%;
+            margin: 20px 0;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .leaderboard-title {
+            font-size: clamp(18px, 4vw, 20px);
+            font-weight: bold;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .leaderboard {
+            width: 100%;
+            max-width: 400px;
+            margin: 0 auto;
+            border-collapse: collapse;
+            font-size: clamp(14px, 3vw, 16px);
+        }
+
+        .leaderboard th, .leaderboard td {
+            padding: 10px 12px;
+            text-align: center;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .leaderboard th {
+            background-color: #f5f5f5;
+            font-weight: 600;
+        }
+
+        .leaderboard tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        .result-content {
+            margin-top: 20px;
+            text-align: center;
+            width: 100%;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+            100% { transform: translateY(0px); }
+        }
+
+        /* Particle effect */
+        .particles {
+            position: fixed;
+            width: 100vw;
+            height: 100vh;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .particle {
+            position: absolute;
+            background-color: rgba(100, 100, 255, 0.5);
+            border-radius: 50%;
+            animation: float-particle linear infinite;
+        }
+
+        @keyframes float-particle {
+            0% {
+                transform: translateY(0) translateX(0);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100vh) translateX(100px);
+                opacity: 0;
+            }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 500px) {
+            .card {
+                padding: 20px;
+                border-radius: 15px;
+            }
+            
+            .option {
+                padding: 10px 12px;
+            }
+            
+            .leaderboard th, .leaderboard td {
+                padding: 8px 10px;
+            }
+        }
+
+        @media (max-height: 700px) {
+            .container {
+                padding: 10px 0;
+            }
+            
+            .card {
+                margin: 10px 0;
+                padding: 18px;
+            }
+            
+            .leaderboard-container {
+                margin: 15px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="particles" id="particles"></div>
+    
+    <div class="container">
+        <div class="card" id="nameCard">
+            <h1 class="title">Seberapa Dekat Kamu Dengan Danis</h1>
+            <input type="text" class="name-input" id="nameInput" placeholder="Masukin Nama">
+            <button class="btn" id="nameBtn">Mulai Tes!</button>
+        </div>
+        
+        <div class="card hidden" id="introCard">
+            <h1 class="title">Seberapa Dekat Kamu Dengan Danis</h1>
+        </div>
+        
+        <button class="btn hidden" id="startBtn">Tes Sekarang!</button>
+        
+        <div class="card hidden" id="questionCard">
+            <div class="question-counter" id="questionCounter"></div>
+            <div class="question" id="questionText"></div>
+            <div class="options" id="optionsContainer"></div>
+        </div>
+
+        <div class="card hidden" id="resultCard">
+            <div class="leaderboard-container">
+                <div class="leaderboard-title">Peringkat Yang Tau Tentang Danis</div>
+                <table class="leaderboard" id="leaderboard">
+                    <thead>
+                        <tr>
+                            <th>Peringkat</th>
+                            <th>Nama</th>
+                            <th>Skor</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leaderboardBody">
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="result-content">
+                <div class="question" id="resultText"></div>
+                <div class="result" id="scoreText"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Particle effect
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            const particleCount = window.innerWidth < 500 ? 30 : 50;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+                
+                const size = Math.random() * 10 + 5;
+                const posX = Math.random() * window.innerWidth;
+                const posY = Math.random() * window.innerHeight + window.innerHeight;
+                const duration = Math.random() * 10 + 10;
+                const delay = Math.random() * 5;
+                const color = `rgba(${Math.floor(Math.random() * 100)}, ${Math.floor(Math.random() * 100)}, 255, ${Math.random() * 0.5 + 0.3})`;
+                
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                particle.style.left = `${posX}px`;
+                particle.style.top = `${posY}px`;
+                particle.style.animationDuration = `${duration}s`;
+                particle.style.animationDelay = `${delay}s`;
+                particle.style.backgroundColor = color;
+                
+                particlesContainer.appendChild(particle);
+            }
+        }
+        
+        // Quiz questions
+        const questions = [
+            {
+                question: "Apakah Hobi Danis?",
+                options: ["Main Hp", "Main Roblox", "Main Laptop", "Nonton Tv"],
+                correctAnswer: 2,
+                wrongMessage: "wkwwkw salah"
+            },
+            {
+                question: "Makanan Fav Danis🤤",
+                options: ["Mie Ayam", "Nasgor", "Ayam", "Udang"],
+                correctAnswer: 0,
+                wrongMessage: "wkwwkw salah"
+            },
+            {
+                question: "Pelajaran Favorit Danis Apa👌",
+                options: ["Matematika", "B.inggris", "TIK", "Pai"],
+                correctAnswer: 2,
+                wrongMessage: "Gsk pelajaran itu sori😡😡"
+            },
+            {
+                question: "Ustad Favoritnya Danis Itu Siapa??🧐",
+                options: ["Ust.Khalid", "Ust.Khadin", "Ust.Zaka", "Ust.Ahmad"],
+                correctAnswers: [0, 1],
+                wrongMessage: "Ga minat💀"
+            },
+            {
+                question: "Lagu Kesukaan ny Danis ap?🧐😎",
+                options: ["Puch by UdieNnx", "NYTLIAD by wifiskeleton", "Untrust Us by crystal castle", "Stephanie by Nafeesisboujee"],
+                correctAnswer: 0,
+                wrongMessage: "sa juga ada selera lagu"
+            },
+            {
+                question: "Berapa Temany Danis👌🧐",
+                options: [">4", ">5", "8-13", "13+"],
+                correctAnswer: 3,
+                wrongMessage: "emang segitu??"
+            },
+            {
+                question: "Minuman Fav Danis ap🧐",
+                options: ["Sirup Mangga", "Es Teh", "Susu Kedelai", "Milku"],
+                correctAnswer: 2,
+                wrongMessage: "Ga trllu enak🤢"
+            },
+            {
+                question: "kapan ultah danis??🧐🤐",
+                options: ["2 Maret", "3 Agustus", "4 November", "5 Oktober"],
+                correctAnswer: 1,
+                wrongMessage: "Salah kock.😡😡😡😡😡"
+            },
+            {
+                question: "Cita Cita Danis jdi ap?🔥",
+                options: ["Dokter Gigi", "youtuber", "Programmer", "Hacker👿"],
+                correctAnswer: 2,
+                wrongMessage: "Bukan itu cita-citanya😅"
+            },
+            {
+                question: "Nama Panjang Danis sp?",
+                options: [
+                    "Ahmad Danis Wara Javas Muchie",
+                    "Achmad Danis Wara Javas Muchie",
+                    "Achmad Daniswara JavasMuchie",
+                    "Achmad Daniswara Javas Muchie"
+                ],
+                correctAnswer: 3,
+                wrongMessage: "Mirip sih"
+            }
+        ];
+        
+        let currentQuestion = 0;
+        let score = 0;
+        let userName = "";
+        let leaderboard = JSON.parse(localStorage.getItem('danisQuizLeaderboard')) || [];
+        
+        // DOM elements
+        const nameCard = document.getElementById('nameCard');
+        const nameInput = document.getElementById('nameInput');
+        const nameBtn = document.getElementById('nameBtn');
+        const introCard = document.getElementById('introCard');
+        const startBtn = document.getElementById('startBtn');
+        const questionCard = document.getElementById('questionCard');
+        const questionText = document.getElementById('questionText');
+        const questionCounter = document.getElementById('questionCounter');
+        const optionsContainer = document.getElementById('optionsContainer');
+        const resultCard = document.getElementById('resultCard');
+        const resultText = document.getElementById('resultText');
+        const scoreText = document.getElementById('scoreText');
+        const leaderboardBody = document.getElementById('leaderboardBody');
+        const body = document.body;
+        
+        // Initialize
+        createParticles();
+        updateLeaderboardDisplay();
+        
+        // Name input
+        nameBtn.addEventListener('click', () => {
+            if (nameInput.value.trim() === "") {
+                alert("Masukkan nama dulu!");
+                return;
+            }
+            userName = nameInput.value.trim();
+            nameCard.classList.add('hidden');
+            introCard.classList.remove('hidden');
+            startBtn.classList.remove('hidden');
+        });
+        
+        // Start quiz
+        startBtn.addEventListener('click', () => {
+            introCard.classList.add('hidden');
+            startBtn.classList.add('hidden');
+            body.style.background = "white";
+            
+            setTimeout(() => {
+                showQuestion();
+                questionCard.classList.remove('hidden');
+            }, 500);
+        });
+        
+        // Show question
+        function showQuestion() {
+            if (currentQuestion >= questions.length) {
+                // Quiz completed
+                showResult();
+                return;
+            }
+            
+            const q = questions[currentQuestion];
+            questionText.textContent = q.question;
+            questionCounter.textContent = `Pertanyaan ${currentQuestion + 1} dari ${questions.length}`;
+            
+            optionsContainer.innerHTML = '';
+            q.options.forEach((option, index) => {
+                const optionElement = document.createElement('div');
+                optionElement.classList.add('option');
+                optionElement.textContent = option;
+                
+                optionElement.addEventListener('click', () => {
+                    checkAnswer(index);
+                });
+                
+                optionsContainer.appendChild(optionElement);
+            });
+        }
+        
+        // Check answer
+        function checkAnswer(selectedIndex) {
+            const q = questions[currentQuestion];
+            let isCorrect = false;
+            
+            // Check if answer is correct (handles both single and multiple correct answers)
+            if (q.correctAnswers) {
+                isCorrect = q.correctAnswers.includes(selectedIndex);
+            } else {
+                isCorrect = (selectedIndex === q.correctAnswer);
+            }
+            
+            if (isCorrect) {
+                // Correct answer
+                score++;
+            }
+            
+            // For last question, show result immediately if correct
+            if (currentQuestion === questions.length - 1 && isCorrect) {
+                showResult();
+                return;
+            }
+            
+            // For other cases (wrong answer or not last question)
+            questionCard.classList.add('hidden');
+            
+            setTimeout(() => {
+                if (!isCorrect) {
+                    questionText.textContent = q.wrongMessage;
+                    optionsContainer.innerHTML = '';
+                    questionCard.classList.remove('hidden');
+                    
+                    setTimeout(() => {
+                        questionCard.classList.add('hidden');
+                        setTimeout(() => {
+                            currentQuestion++;
+                            if (currentQuestion >= questions.length) {
+                                showResult();
+                            } else {
+                                showQuestion();
+                                questionCard.classList.remove('hidden');
+                            }
+                        }, 500);
+                    }, 1500);
+                } else {
+                    currentQuestion++;
+                    if (currentQuestion >= questions.length) {
+                        showResult();
+                    } else {
+                        showQuestion();
+                        questionCard.classList.remove('hidden');
+                    }
+                }
+            }, 500);
+        }
+        
+        // Show final result
+        function showResult() {
+            // Add to leaderboard
+            addToLeaderboard(userName, score);
+            
+            // Set result message based on score
+            let message = "";
+            if (score <= 2) {
+                message = "gak ush sok kenal ama gweh sory";
+            } else if (score >= 3 && score <= 5) {
+                message = "Lumayannn Kenal lah";
+            } else if (score >= 6 && score <= 8) {
+                message = "Termasuk Teman ini";
+            } else if (score >= 9) {
+                message = "Teman baik sih klo gini";
+            }
+            
+            resultText.textContent = message;
+            scoreText.textContent = `${userName}, skor kamu: ${score} dari ${questions.length} pertanyaan benar!`;
+            
+            questionCard.classList.add('hidden');
+            resultCard.classList.remove('hidden');
+            
+            // Update leaderboard display
+            updateLeaderboardDisplay();
+        }
+        
+        // Leaderboard functions
+        function addToLeaderboard(name, score) {
+            // Check if user already exists in leaderboard
+            const existingUserIndex = leaderboard.findIndex(item => item.name === name);
+            
+            if (existingUserIndex !== -1) {
+                // Update score if current score is higher
+                if (score > leaderboard[existingUserIndex].score) {
+                    leaderboard[existingUserIndex].score = score;
+                }
+            } else {
+                // Add new user
+                leaderboard.push({ name, score });
+            }
+            
+            // Sort leaderboard by score (descending)
+            leaderboard.sort((a, b) => b.score - a.score);
+            
+            // Keep only top 5
+            if (leaderboard.length > 5) {
+                leaderboard = leaderboard.slice(0, 5);
+            }
+            
+            // Save to localStorage
+            localStorage.setItem('danisQuizLeaderboard', JSON.stringify(leaderboard));
+        }
+        
+        function updateLeaderboardDisplay() {
+            leaderboardBody.innerHTML = '';
+            
+            leaderboard.forEach((user, index) => {
+                const row = document.createElement('tr');
+                
+                const rankCell = document.createElement('td');
+                rankCell.textContent = index + 1;
+                
+                const nameCell = document.createElement('td');
+                nameCell.textContent = user.name;
+                
+                const scoreCell = document.createElement('td');
+                scoreCell.textContent = user.score;
+                
+                row.appendChild(rankCell);
+                row.appendChild(nameCell);
+                row.appendChild(scoreCell);
+                
+                leaderboardBody.appendChild(row);
+            });
+        }
+
+        // Handle window resize
+        window.addEventListener('resize', function() {
+            // Recreate particles on resize
+            document.getElementById('particles').innerHTML = '';
+            createParticles();
+        });
+    </script>
+</body>
+</html>
